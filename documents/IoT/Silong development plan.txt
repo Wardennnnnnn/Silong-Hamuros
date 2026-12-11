@@ -1,0 +1,289 @@
+# Silong: development plan for moisture sensing within the drying bed
+
+Prepared 12 October 2026. Status: proposed research and development, not an assembly-ready design or validated moisture meter. No physical testing was performed for this report. The development and evaluation stages below describe future work; they do not prevent presenting the concept now.
+
+## 1. Honest assessment
+
+**Proceed as a focused research feature, with a fallback.** A removable sensing section within Silong's drying bed is scientifically plausible and potentially useful. Building something that produces capacitance and weight readings is substantially easier than demonstrating reliable coffee-moisture percentages outdoors.
+
+The recommended research question is:
+
+> Can an open sensing section integrated into a solar drying bed estimate the moisture of a defined coffee form using capacitance, local temperature and weight information, while detecting conditions that make its reading unreliable?
+
+Do not initially claim continuous moisture measurement of every bean, universal compatibility with all coffee, automatic proof of safe storage, or a new sensing principle. The prior suggestion that in-bed capacitance was the best direction should be understood as a promising candidate, not a verified selection.
+
+| Aspect | Assessment | Reason |
+|---|---|---|
+| Farmer usefulness | High potential | Allows checking drying progress without repeatedly transferring the monitored beans to a separate instrument. |
+| Physical principle | Supported | Coffee-specific dielectric, gravimetric, optical and inline sensing research exists. |
+| Integration with Silong | Plausible | ESP32, load-cell acquisition, bed space and batch records already fit the concept. |
+| Outdoor numerical accuracy | Main research risk | Bean arrangement, temperature, metal structures, water films and sample representativeness all matter. |
+| University build difficulty | Moderate for acquisition; high for trustworthy estimation | Reference measurements, mechanics and repeatability are at least as important as firmware. |
+| Novelty | Limited at principle level | Coffee capacitance sensing, combined sensing and automated weighing already exist. |
+| Defensible contribution | Possible | A serviceable open-bed module, documented disturbance handling and evidence of applicability to local coffee workflows. |
+| 20 kg kit | Unassessed | The listing/model is unknown. Capacity and price are insufficient selection criteria. |
+
+The current recommendation is **one sensing section, one initially defined coffee form, periodic stable measurements, manual turning initially, and advisory output**. Automatic stirring can follow. AI and acoustic moisture estimation should not be prerequisites for a useful first version.
+
+## 2. Evidence and what can actually be transferred
+
+This is a targeted international literature review, not an exhaustive systematic review or patent search. Primary papers, author copies, government research and manufacturer documentation were prioritized. Search-result dates were not treated as publication dates. Full-text availability varies as stated below. Results obtained in a study are not specifications for Silong.
+
+| Source | Relevant evidence | Limits and implications for Silong |
+|---|---|---|
+| **[1] Berbert et al., 2001, Dielectric Properties of Parchment Coffee** | Three Arabica varieties were examined across 75 kHz–5 MHz, 11.0–23.1% wet-basis moisture and different bulk densities. Permittivity changed with moisture, density and frequency. | Publisher abstract inspected. Strong parchment-specific basis for capacitance, and direct reason to treat density and operating frequency as design variables. Controlled conditions do not establish outdoor performance or Liberica calibration. |
+| **[2] Delin Orduña et al., 2016, Development and performance evaluation of moisture range system for green coffee grains** | A 4 kg rotary hot-air prototype combined capacitive measurements and mechanical-load information. Its electrodes accommodated about 50 g; three sensors addressed changing coverage during rotation. | Full indexed article inspected. Reported 10–40% range is context-specific. Its small experimental design and reported error should not be restated as guaranteed percentage-point accuracy. This is close prior art; open-bed geometry and local coffee require new evidence. |
+| **[3] PHilMech, 2019, Technical Bulletin 14** | A 200 g concentric-cylinder capacitive meter used an oscillator and coffee-specific calibration. Needs assessment included Batangas. | Full bulletin inspected. Parchment precision evidence is limited. Authors recommend additional field work, Excelsa inclusion and further parchment validation. This supports local relevance and measurement design, not copying equations to different electrodes. |
+| **[4] Jurado-Chaná et al., 2009, Gravimet** | Defined sample weighing during parchment solar drying was compared with an oven reference and evaluated with farmers. | Full text inspected. Starting-sample preparation and assumed initial state are integral to the method. Weight tracking alone does not identify moisture of an arbitrary sample. No published target weight is adopted here. |
+| **[5] Anokye-Bempah et al., 2023, inline TDR system** | A commercial time-domain reflectometry probe was calibrated for green coffee over 9–21% wet basis; reported validation RMSE was 0.9 percentage point. | Author full text and university record inspected. Uses an industrial probe, not an ESP32 radio. Authors explicitly identify parchment calibration and industrial expansion as future work. Shows inline feasibility but not an inexpensive direct substitute for our build. |
+| **[6] Angulo and Moreno, 2024, automated solar parchment dryer** | Conference paper describes an HX711/load-cell sample basket, environmental sensing and automated ventilation windows. | Author copy inspected. Useful implementation precedent; does not establish transferable moisture accuracy or strong independent validation of Silong's proposed algorithm. HX711 plus a dryer is already represented in prior work. |
+| **[7] Adnan et al., 2017, NIR prediction in intact green beans** | NIR reflectance models predicted moisture in Arabica and Robusta; wavelength selection was explored for simpler instruments. | Published methods/results inspected. Optical scattering and calibration matter. Laboratory spectroscopy is not equivalent to a cheap IR obstacle sensor, camera or unspecified spectral board. Keep as a future equipment-supported option. |
+| **[8] 2025 parchment-coffee FT-NIR dataset** | Spectra collected during mechanical drying paired moisture observations with 830–2500 nm spectroscopy. | Indexed abstract/method details inspected; full page access was blocked during this review. Parchment-specific optical evidence, not proof of an affordable outdoor sensor. |
+| **[9] Abdissa et al., 2023, layer thickness and tunnel-dryer zones** | Drying zones and layer thickness interacted, affecting drying behavior and measured outcomes. | Paper/primary abstract inspected. Supports checking whether a sensing location represents the bed. Their recommended zone-specific layers cannot be copied into our small open rack. |
+| **[10] Cenicafé Technical Advance 577, 2025** | Research-based guidance covers layer management, turning, ventilation and nighttime rewetting. | Full text inspected. Supports adapting the drying process with weather; neither constant ventilation nor a fixed opening schedule is universally appropriate. |
+| **[11] Fitri et al., 2026, SEN0308 coffee solar-dome study** | Abstract reports coffee measurements using a SEN0308 probe and comparison with an oven method. | Full methods could not be retrieved. Treat as a lead, not purchasing evidence or proof of endpoint accuracy. The manufacturer's product is a soil sensor [15]. |
+| **[12] Siebald et al., 2024, acoustic coffee monitoring** | Investigates sound during roasting and differences associated with cracking. | Publisher abstract inspected. Does not validate impact sounds or kalog as a moisture meter during sun drying. Acoustic sensing remains a separate exploratory question. |
+
+The most relevant authors' explicit research gap is **parchment calibration in [5]**, reinforced by the parchment limitations in [3]. Neither establishes that our exact proposed adaptation is unique. The opportunities below are our engineering interpretation unless explicitly attributed.
+
+## 3. Define exactly what the proposed section measures
+
+Use the existing approximately 25 × 25 cm sample-area envelope as a starting space allocation, subject to the physical rack. Turn that space into an **open, removable measurement insert**. It remains exposed to drying conditions alongside the bed. It is still a sample of the batch even though it is integrated into the rack.
+
+The desired output is an estimated **moisture content on a wet basis**: water mass divided by current total sample mass, expressed as a percentage. Air relative humidity, percentage weight loss, water activity and moisture content are different quantities.
+
+Three inputs have different jobs:
+
+- **Capacitance or oscillator response:** primary moisture-related electrical signal, also affected by geometry and packing.
+- **Load-cell mass:** tracks the retained section's weight and flags disturbances, additions or removals. It can support a separate mass-balance estimate only when its assumptions are satisfied.
+- **Local bean/contact temperature:** helps account for sensing conditions. The AHT30 measures nearby air and remains useful environmental context; it does not substitute for bean temperature.
+
+Start with a defined processing form and variety, confirmed with the farm. Washed parchment Liberica is a possible initial scope if confirmed; do not infer that all Batangas coffee is Liberica or all depulped material follows the same processing route. Avoid an initial promise covering fresh cherry, mucilage-covered parchment, washed parchment and hulled beans under one calibration.
+
+A useful first success could be reliable estimation near the drying endpoint for one coffee form. A sensor need not be accurate across the entire wet-to-dry range to have value, but it must visibly report when the current conditions are outside its supported range.
+
+## 4. Choose between retained and exchanging beans
+
+This decision must come before building the mixer.
+
+| Configuration | What it enables | What it loses | Recommendation |
+|---|---|---|---|
+| **Retained sample in an open insert** | Follows the same beans; stable identity for weight tracking and calibration | May dry differently from surrounding beans; needs its own gentle turning without losing beans | **First version.** Keep exposure, layer and handling comparable to the main bed. |
+| Beans freely swept through the sensing area | Observes changing material during mixing | Weight changes include exchange, so initial-to-current mass is no longer a drying trajectory | Later capacitive-only/coverage-aware mode if that workflow proves more useful. |
+| Entire bed on a weighing frame, local capacitance sensor | Retains total batch mass when nothing is added or removed | Cover forces, wind, frame strain, mixer reactions and uneven loading affect measurement; local capacitance still samples only part of the bed | Defer until the small insert works. A larger load-cell rating alone does not create this system. |
+
+Do not use software smoothing to conceal beans crossing the weighing boundary. Once sample identity changes, flag the mass-balance estimate invalid until a justified reset/reference step occurs.
+
+## 5. Proposed physical construction
+
+### Mechanical arrangement
+
+1. Fit a removable insert into the designated space with the drying surface approximately level with the surrounding bed. Use a shallow retaining edge compatible with the coffee layer.
+2. Support the insert only through its intended weighing load path. For a compatible single-point beam cell, use rigid fixed and load plates following its mounting drawing. Larger platforms may require a different load-cell arrangement.
+3. Keep a clearance from the main frame so neighboring beans, the cover or the insert edge cannot bridge weight into another support. Make edges bean-retaining and cleanable without a tight foam seal that carries part of the load.
+4. Route flexible wires in a slack loop with strain relief. Cable tension, stiff conduit and a temperature-probe bracket can all become unintended mechanical supports.
+5. Provide overload stops that do not touch under normal weighing. Handling protection is separate from usable measurement capacity.
+6. Keep electronics below or beside the bed in a shaded protected housing. A box must not obstruct the insert's airflow so much that its beans dry differently.
+7. Include access for cleaning and repeatable reinstallation. Record insert identity and re-tare when installed empty; never silently tare with an active sample.
+
+### Electrode construction: compare two layouts before committing
+
+| Layout | Strength | Principal difficulty |
+|---|---|---|
+| **Opposed electrodes across a small open channel** | Closest to the simple capacitive-cell principle; fixed separation | Projections can interfere with raking and airflow; uneven filling changes the measured material. |
+| **Flush interdigitated electrodes under a dielectric surface** | Easier cleaning and fewer obstacles to a future rake | Fringing field emphasizes nearby beans; penetration and layer-thickness sensitivity require characterization. |
+
+The plan is to compare these as replaceable inserts rather than fabricate the whole bed around an unproven geometry. Exact dimensions, spacing, substrate and excitation frequency remain design outputs. A large electrode area does not necessarily improve useful accuracy.
+
+Use stable, documented food-contact surfaces where beans touch the insert. Copper PCB traces, solder, exposed copper tape and unknown protective coatings should not become the bean-contact surface. A protective dielectric changes the capacitance and belongs in the final calibration. Its wear, moisture absorption and cleanability matter.
+
+For the preferred aluminum-tray direction, use a deliberately designed insulating region around the sensing electrodes. Nearby aluminum or stainless steel is part of the electromagnetic geometry even when it is not electrically connected. Never simply ground the tray and assume the error disappears. Conversely, electrically isolating it does not make its field effects vanish. Characterize the assembled geometry, including any shielding and cover position.
+
+A permanent sensing insert can have a different heat-transfer behavior from the main metal tray. Comparable drying is a separate requirement from a repeatable electrical reading.
+
+## 6. Electronics and practical parts approach
+
+```mermaid
+flowchart LR
+  B[Beans retained in open insert] --> E[Capacitive electrodes]
+  E --> C[Capacitance interface]
+  B --> T[Local temperature probe]
+  B --> W[Load cell under insert]
+  W --> H[HX711]
+  C --> MCU[ESP32-S3]
+  T --> MCU
+  H --> MCU
+  A[AHT30 air conditions] --> MCU
+  MCU --> Q[Check stability and supported conditions]
+  Q --> M[Calibrated moisture estimate or unavailable status]
+  M --> UI[Local display / app / batch record]
+```
+
+Rain protection and motor safety remain independent of a successful moisture reading. This diagram is functional; pin assignments and electrical assembly are not finalized.
+
+| Item | Recommendation and procurement status |
+|---|---|
+| ESP32-S3, HX711 and existing load cell | Reuse where suitable. Check actual board supply/logic compatibility and mechanical load rating. |
+| 20 kg load cell + HX711 listing | Candidate only. Obtain load-cell model, sensitivity, bridge wiring, creep, temperature specifications, off-center-load guidance and mounting dimensions. Verify whether it is a full-bridge cell or part of a multi-sensor arrangement. |
+| Capacitive front end | Shortlist a documented capacitance converter board or a custom comparator/RC oscillator. Select after estimating and measuring the actual electrode/parasitic range. |
+| FDC1004 | Candidate family: 3.3 V, I²C, ±15 pF measurement range and offset compensation up to 100 pF, with shield drivers. Its limits can rule it out for a large-capacitance insert [13]. |
+| FDC2212/FDC2214 | Candidate resonant-converter family: 2.7–3.6 V supply, I²C, external LC sensor network. Range and performance depend on the assembled resonant circuit; bit depth is not moisture accuracy [14]. |
+| Comparator/RC oscillator | Potentially lower component cost, but threshold stability, leakage, wiring capacitance and temperature drift become custom development work. Use a 3.3 V-compatible interface. |
+| Local temperature sensor | Suitable documented small probe or thermistor with a defined contact position; model and packaging remain to be chosen. Avoid representing enclosure/air temperature as bean temperature. |
+| Insert, electrodes and barriers | Removable, cleanable, mechanically stable construction with known food-contact materials. This may cost more than the load cell. |
+| Shielding, cable, connectors and housing | Short controlled sensor wiring, accessible dry connections, strain relief and weather/ant protection. Sensor leads cannot be casually extended without reassessing calibration. |
+| Reference and instruments | Access to an appropriate reference moisture method, mass standards and temperature reference is more important than buying an AI board. An LCR meter/oscilloscope is useful for characterizing the sensing circuit. |
+
+**The HX711 reads a resistive bridge; it does not read the coffee capacitance.** A separate capacitive interface is needed. Manufacturer documentation supports the interfaces above, not coffee-moisture performance. No listing, price, stock or complete bill of materials has been approved here.
+
+Mount the capacitive front end close to the electrodes, separate sensor wiring from motor/boost-converter current loops, and follow the selected device's shielding/layout guidance. Confirm signal integrity before using an I²C bus over a long outdoor cable. Keep all ESP32 signals within its verified logic limits. Do not put motor current through the sensor return path.
+
+### About the 20 kg upgrade
+
+Choose capacity for insert mass plus maximum beans and handling loads, not the nominal mass of the whole rack unless the whole rack is actually weighed. A higher-capacity cell often produces a smaller signal per gram when other sensitivity parameters match. Effective resolution also depends on mounting, noise, excitation, temperature and ADC operation.
+
+Illustration, not a prediction: with a valid dry-mass model, a 1 g mass error at a 1,000 g current sample and 12% wet-basis moisture contributes approximately 0.088 percentage point of moisture error. A 10 g error contributes approximately 0.88 point. The same 1 g error at a 200 g sample contributes approximately 0.44 point. These first-order calculations exclude initial-moisture error and all other uncertainties.
+
+Thus a cheap high-capacity kit can still be unsuitable for a small sample. The advertised HX711 bit count cannot establish these gram-level capabilities.
+
+## 7. What weight can and cannot add
+
+For a retained sample with known starting moisture and unchanged dry matter:
+
+`dry_mass = initial_bean_mass × (1 − initial_MC_fraction)`
+
+`estimated_MC_fraction(t) = 1 − dry_mass / current_bean_mass(t)`
+
+Masses exclude the insert. This calculation assumes mass changes are water-related, and that the recorded initial moisture represents those beans. Adding/removing beans, spilling material or retaining foreign water changes the interpretation. Loss of dry material cannot be treated as evaporation.
+
+Initial-reference error can be amplified: the sensitivity to initial moisture is the initial/current mass ratio. Do not assume a universal 53% starting value for arbitrary local coffee.
+
+For capacitive compensation, **weight is not automatically bulk density**. Density requires the mass occupying a known effective volume. A load cell under the entire insert does not tell us exactly how much coffee lies between a small pair of electrodes. Options are:
+
+- Match the weighed sample and controlled sensing volume more closely.
+- Standardize layer coverage and evaluate weight as an empirical supporting variable.
+- Add a repeatable leveling/fill check if later evidence justifies it.
+
+Avoid calling a model density-compensated merely because mass appears in its input list. Also avoid deriving a reference label from the same load-cell formula and then claiming the combined model independently verifies that formula.
+
+## 8. Firmware, data and farmer workflow
+
+Use periodic measurement windows. The first version does not need readings while the mixer or cover is moving.
+
+1. Confirm the correct insert/calibration, coffee form and active batch.
+2. Confirm sufficient coverage, valid sensor ranges and no known sample-transfer event.
+3. When safe and idle, wait for weight and electrical readings to settle; use a stability criterion and timeout, not an invented universal delay.
+4. Acquire capacitance/frequency, net mass, local temperature and environmental context with capture timestamps.
+5. Reject readings during disturbances, known wet contamination, sensor faults or unsupported conditions. An invalid measurement stays invalid rather than becoming a guessed percentage.
+6. Apply the appropriate frozen calibration and store raw values, estimate, method, model version and quality flag.
+7. Display the current estimate only when supported, otherwise retain a clearly dated last-valid reading or show unavailable. A rain event preempts measurement; it must not wait for a quiet sensor window.
+
+Suggested farmer messages: **Monitoring sample**, **Reading settling**, **Check sensor coverage**, **Sample changed**, **Moisture estimate unavailable**, and **Confirm batch moisture before collection**. A stable-looking number is not automatically a trustworthy one.
+
+Maintain separate fields for instrument/reference readings, model estimates and farmer observations. Record each reference method, processing form and measurement time. Preserve kalog notes as useful experience without treating sound as an exact numeric label.
+
+Do not force the moisture trend to decrease monotonically. Rewetting can be real. If electrical and mass signals disagree, investigate/report the disagreement rather than blindly averaging them. Two sensors with correlated errors can still produce a wrong result.
+
+No moisture model should bypass E-stop, limits, Stop latch, jam handling or rain interlocks. Updating a calibration should be authenticated/versioned just like a firmware/configuration change. Local measurement and local rain response must remain usable during internet outages; an internet-dependent app is not sufficient as the sole farmer interface.
+
+## 9. Benefits, failure modes and workarounds
+
+| Potential benefit or concern | Honest implication | Design response / fallback |
+|---|---|---|
+| Monitoring during drying | Reduces repeated transfers of the monitored sample | Record stable periodic readings in place. |
+| Existing load-cell reuse | Can improve progress records and identify disturbances | First verify usable resolution with the assembled insert. |
+| Variable bean coverage/packing | Can imitate a moisture change | Fixed geometry, repeatable leveling and coverage checks; move to a controlled cup if necessary. |
+| One section represents only part of the bed | A locally accurate reading may still misrepresent the batch | Compare center/edge locations later; use multi-location reference sampling before batch conclusions. |
+| Insert dries differently | Sensor arrangement can create its own microclimate | Match layer, exposure and airflow; redesign material/shape if local bias persists. |
+| Solar heating and temperature changes | Coffee and electronics change temperature at different rates | Local temperature input, sheltered electronics and characterization across the intended range. |
+| Surface water or condensation | Electrical response can be dominated by a wet film | Drainage, protected electronics and invalid-state handling; do not interpret a wet electrode as internal bean moisture. |
+| Uneven moisture within a drying bean | A calibration on equilibrated samples may not describe actively drying beans | Include real drying trajectories in later evaluation; state timing/reference conditioning explicitly. |
+| Aluminum tray, hands and cover position | Field geometry can change | Defined insert boundaries, appropriate shielding and state-aware evaluation. |
+| Motor, converter and Wi-Fi interference | Can disturb sensitive electrical/weight signals | Layout/grounding controls and short acquisition windows coordinated with activity. |
+| Mixer crossing the insert | Adds forces and exchanges beans | Retain the sample and stop contact for measurement; maintain a separate manual turning procedure initially. |
+| Dirt, films and wear | Baseline/calibration changes | Removable insert, cleaning instructions and empty/reference checks; replace damaged surfaces. |
+| More calibration inputs | Can reduce bias or merely overfit | Compare simple models on independent batches and report invalid-reading rate. |
+| Cost and maintenance burden | Cheap sensing silicon does not guarantee affordable adoption | Track total insert, enclosure, calibration and replacement cost; simplify if farmer work increases. |
+| Model transfer to different coffee | Accuracy can deteriorate outside training conditions | Begin with a specific form, then extend only with supporting data. |
+
+The benefits are conditional. Moisture sensing itself does not make beans dry faster. A drying-time or quality benefit requires an effective handling, ventilation or collection decision based on useful information.
+
+## 10. Staged development and later evidence
+
+These are future milestones, not tests demanded now. At this proposal stage the useful deliverables are the problem definition, literature matrix, concept drawing, measurement limits, parts requirements and planned success criteria.
+
+| Stage | Work and concrete output | Decision before proceeding |
+|---|---|---|
+| **A. Scope and reference plan** | Confirm coffee form/process, bed layer and insert loading; document access to a suitable reference and adviser-agreed error criteria. | Without a credible reference, build a raw-signal logger rather than promise calibrated percentages. |
+| **B. Electrical feasibility** | Compare candidate electrodes with known capacitors/empty baselines and samples; identify signal range, losses, temperature drift and front-end limits. | Can moisture-related response be distinguished from nuisance changes near the intended endpoint? |
+| **C. Mechanical insert** | Build load path, clearances, cleanable sensing surfaces and repeatable mounting. | Does the insert weigh reliably and behave comparably to the surrounding drying bed? |
+| **D. Data acquisition** | Firmware records raw signals, mass, temperatures, rain/cover/mixing state and sample handling. | Are signals reproducible, correctly timed and free from obvious disturbance artifacts? |
+| **E. Calibration and model comparison** | Build separate coffee-form models and compare capacitance-only, temperature-adjusted and mass-assisted candidates against suitable independent reference readings. | Do added inputs improve useful accuracy on held-out batches, not only training fit? |
+| **F. Outdoor evaluation** | Examine active drying, hot/cool conditions, rewetting, coverage variation, cleaning and placement. | Does the device identify unreliable conditions and retain useful performance in its declared range? |
+| **G. Adoption and extension** | Evaluate more than one operator and, later, more than one Batangas setting; record labor, usability, maintenance and total cost. | Is the workflow practical outside the partner farm? Extend varieties/capacity only where supported. |
+
+### An evaluation design that would support an honest capstone
+
+- Use independent batches and drying days as experimental units. Many consecutive samples from the same batch do not become many independent validations.
+- Record matched reference readings from the sensing sample, and separate multi-location readings to examine whether it represents the bed. Control time between device and reference measurements, since a hot sample can keep losing moisture.
+- Obtain an appropriate laboratory/validated-meter protocol with supervision; loss-on-drying methods are operational reference methods, not an invitation to invent an oven temperature/time. Preserve wet-basis units throughout.
+- Include different packing levels, layer coverage and temperatures at comparable moisture. Otherwise a model can learn elapsed time or shrinking mass rather than moisture response.
+- Start with interpretable regression/physical baselines. Only evaluate more complex ML when the dataset supports it. Hold out entire batches; ideally reserve a farm/operator condition for transfer evaluation.
+- Report bias, MAE, RMSE in **percentage points**, repeatability, valid-reading fraction, and errors near the chosen decision range. A high R² alone is insufficient, especially over a wide moisture range.
+- For a readiness category, report false-ready decisions as well as overall classification accuracy. Reference uncertainty belongs in interpretation. Set acceptable error before examining final results, with the adviser and intended use.
+- Measure practical outcomes separately: handling time, cleaning time, interruptions and whether alerts are understood. Coffee quality or fungal reduction needs its own appropriate evidence; a moisture estimate cannot establish either by itself.
+
+### Stop or change direction when necessary
+
+If geometry/packing dominate the signal, use a rack-mounted controlled measurement cup. If electronics work but the insert is unrepresentative, retain it as local monitoring and use a sampling workflow for batch decisions. If only a narrow near-endpoint range is reliable, publish that limited range. If no defensible moisture calibration is achieved, retain accurate mass/environment logs and external reference entry. None of these outcomes should be hidden by relabeling an arbitrary raw index as percent moisture.
+
+## 11. Improvements for the whole Silong prototype
+
+| Priority | Improvement | Why it matters / scope boundary |
+|---|---|---|
+| **Core** | Modular cleanable trays and clear layer/loading guidance | Makes handling and uniform drying part of the design. PORTASOL is useful inspiration; aluminum conductivity alone does not establish improved coffee drying. |
+| **Core** | Adjustable rain protection, drainage and ventilation | Addresses both rain and trapped humidity; outside humid air can also cause rewetting. Cover closure is not a moisture-removal mechanism [10]. |
+| **Core** | Measurement-quality states and a clear reference-check workflow | Prevents a misleading app number from becoming the main failure of an otherwise useful rack. |
+| **Core** | Safe local motor control and manual recovery | Existing cover safety remains necessary even if sensing fails or internet is unavailable. |
+| **Core** | Outdoor serviceability | Shaded battery/electronics, replaceable cables/sensors, suitable glands/conduit, drip loops and ant barriers. Do not fill service areas, load-cell clearances or necessary vents with hardening foam. |
+| **Next** | Gentle periodic turning | A meaningful handling improvement; manual turning first isolates sensing development. A motorized rake needs separate torque, jam and pinch protection, cover-clearance and power assessment. |
+| **Next** | Additional sensing locations or relocatable comparison module | Addresses spatial uncertainty after one section works. Multiple weak sensors do not automatically produce a strong estimate. |
+| **Next** | Low-power nighttime monitoring | Can record rewetting and faults, subject to the actual energy budget; powered-off electronics cannot provide alerts. |
+| **Conditional** | Drying-air fan | Add only with a defined useful air path and weather conditions. Distinct from a board-cooling fan. |
+| **Conditional** | Panel/battery expansion | Size around measured loads later. A 20 kg sensor adds little information about how much motor/solar capacity is needed. |
+| **Later** | AI advisory | Compare against simple calibrated baselines; keep prediction subordinate to safety and explicit measurement limits. |
+| **Separate research** | Acoustic impact/kalog analysis, microwave/RF development or NIR optics | Each creates a substantial additional sensing project. Acoustic roasting evidence does not prove drying-moisture estimation [12]. |
+
+Existing capabilities such as local dashboards, motorized covers, fan control and load-cell logging already have prior work. A stronger research contribution is **how Silong handles real outdoor errors and turns a defensible measurement into an understandable farmer action**, with a maintainable design for different Batangas farms. Novelty is not established by adding every feature.
+
+## 12. Proposed scope and professor-ready wording
+
+Working title:
+
+**Development of an Open-Bed Coffee Moisture Monitoring Insert Using Capacitive, Temperature and Weight Measurements for the Silong Solar Drying Rack.**
+
+Suggested scope: a single mechanically isolated insert, a defined coffee form, manual turning initially, periodic measurements, raw-data logging, simple baseline models and visible invalid-reading states. Retain automatic rain protection as an independent existing function. The optional 20 kg load cell is a capacity decision, not the research contribution.
+
+> Silong will investigate an integrated sensing section that remains exposed to the same drying environment as the coffee bed. Capacitive measurements will be examined together with local temperature and weight information to estimate sample moisture and identify unreliable readings. Existing coffee research supports these measurement principles, while performance in an open drying bed and for the intended local coffee remains the focus of development. The intended farmer benefit is clearer drying progress and collection decisions with less repeated sample handling.
+
+We can present this concept now. Numerical accuracy, total cost, whole-bed representativeness and provincewide applicability remain outcomes to establish, not assumptions to place in the proposal as completed results.
+
+## Reference links and access notes
+
+1. Berbert, P. A., et al. (2001). *PH—Postharvest Technology: Dielectric Properties of Parchment Coffee*. Journal of Agricultural Engineering Research, 80(1), 65–80. [Publisher abstract](https://www.sciencedirect.com/science/article/pii/S0021863400906899), [DOI](https://doi.org/10.1006/jaer.2000.0689). Full text not retrieved in this review.
+2. Delin Orduña, A., et al. (2016). *Development and performance evaluation of moisture range system for green coffee grains*. Cogent Food & Agriculture, 2, 1210067. [Full article](https://www.tandfonline.com/doi/full/10.1080/23311932.2016.1210067). Indexed full text available; direct opening was intermittent.
+3. Joaquin, A. C., Avila, R. P., Ramos, M. E. V., & Martinez, R. C. (2019). *Development of Non-destructive Moisture Meter for Coffee Beans*. PHilMech Technical Bulletin 14. [Bulletin](https://www.philmech.gov.ph/resources/technical-bulletin/Technical%20Bulletin%2014.pdf).
+4. Jurado-Chaná, J. M., et al. (2009). *Método para medir el contenido de humedad del café pergamino en el secado solar del café*. Cenicafé, 60(2), 135–147. [Research paper](https://biblioteca.cenicafe.org/bitstream/10778/188/1/arc060(02)135-147.pdf).
+5. Anokye-Bempah, L., Phetpan, K., Slaughter, D., & Donis-González, I. R. (2023; online 2022). *Design, calibration, and validation of an inline green coffee moisture estimation system using time-domain reflectometry*. Journal of Food Engineering, 341, 111342. [DOI](https://doi.org/10.1016/j.jfoodeng.2022.111342), [university record](https://dspace.kmitl.ac.th/entities/publication/52ea514d-5dd1-4e84-b69a-905055ada372), [author full text](https://www.researchgate.net/publication/365200422_Design_calibration_and_validation_of_an_inline_green_coffee_moisture_estimation_system_using_time-domain_reflectometry).
+6. Angulo, Y. D., & Moreno, M. C. (2024). *Development and Assessment of an Automated Solar Dryer for Post-Harvest Treatment of Parchment Coffee*. Congreso Argentino de Sistemas Embebidos. [Author copy](https://www.researchgate.net/publication/387998510_Development_and_Assessment_of_an_Automated_Solar_Dryer_for_Post-Harvest_Treatment_of_Parchment_Coffee). Conference implementation report, not treated as a metrological standard.
+7. Adnan, A., von Hörsten, D., Pawelzik, E., & Mörlein, D. (2017). *Rapid Prediction of Moisture Content in Intact Green Coffee Beans Using Near Infrared Spectroscopy*. Foods, 6(5), 38. [Paper](https://www.mdpi.com/2304-8158/6/5/38), [archive](https://pmc.ncbi.nlm.nih.gov/articles/PMC5447914/).
+8. *Monitoring moisture content in parchment coffee beans during drying using Fourier Transform near infrared (FT-NIR) spectroscopy: A dataset for calibrating chemometric-based models for moisture prediction* (2025). [Indexed research article](https://pmc.ncbi.nlm.nih.gov/articles/PMC11950784/). Abstract/method snippet only during this review; no unexamined accuracy claim adopted.
+9. Abdissa, Z. K., et al. (2023). *Harmonizing Drying Time, Layer Thickness, and Drier Zones for Drying Kinetics: Quality and Safety of Solar Tunnel-Dried Wet-Processed Parchment Coffee*. International Journal of Food Science, 6677592. [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC10547575/), [DOI](https://doi.org/10.1155/2023/6677592).
+10. Peñuela-Martínez, A. E., et al. (2025). *Manejo del café en el secado solar*. Avances Técnicos Cenicafé, 577. [Technical guidance](https://publicaciones.cenicafe.org/index.php/avances_tecnicos/article/download/4247/4638).
+11. Fitri, S. K., Amuddin, & Sumarsono, J. (2026). *Analysis of Moisture Content Measurement in Coffee Beans Through The Drying Process Using an IoT-Based Solar Dryer Dome*. J-AGENT, 4(1), 99–105. [Journal abstract](https://journal.unram.ac.id/index.php/agent/en/article/view/10923). PDF retrieval failed; claims are not independently assessed here.
+12. Siebald, H., et al. (2024). *Acoustic condition monitoring of coffee beans, during the roasting process*. LWT, 199, 116119. [Publisher abstract](https://www.sciencedirect.com/science/article/pii/S0023643824003980).
+13. Texas Instruments. *FDC1004 datasheet*, Rev. C. [Manufacturer documentation](https://www.ti.com/lit/ds/symlink/fdc1004.pdf).
+14. Texas Instruments. *FDC2x1x datasheet*, Rev. B. [Manufacturer documentation](https://www.ti.com/lit/ds/symlink/fdc2214.pdf).
+15. DFRobot. *SEN0308 manufacturer documentation*. [Product documentation](https://wiki.dfrobot.com/sen0308). Its factory application is soil sensing; its output is not factory-calibrated coffee moisture.
+
+Related earlier Silong review: [advancement proposal and prior work](advancement-proposal-and-prior-work.md). This document extends that review with the user's integrated sensing-section proposal and the load-cell capacity discussion; it does not change the build-ready status of existing schematic drafts.
